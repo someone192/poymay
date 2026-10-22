@@ -17,7 +17,8 @@ concurrency:
 jobs:
   apk:
     name: APK
-    runs-on: ubuntu-latest
+    # Конкретная версия образа: ubuntu-latest переезжает на Ubuntu 26, а на 24.04 сборка проверена.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Код
