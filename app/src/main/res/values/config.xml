@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Адрес сайта с игрой. Пока сайта нет, оставьте пустым:
+        тогда QR-коды открываются только сканером внутри приложения.
+
+        Когда сайт появится, впишите его адрес, например:
+        <string name="site_url" translatable="false">https://example.ru/</string>
+        Тогда друзья без приложения смогут зайти в игру по QR-коду через браузер.
+    -->
+    <string name="site_url" translatable="false"></string>
+</resources>

@@ -1,0 +1,90 @@
+name: Сборка APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Код
+        uses: actions/checkout@v7
+
+      - name: Проверка Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: Тесты игры
+        run: |
+          node web/tests/engine.test.js web/src > /dev/null
+          node web/tests/data.check.js web/src/data.js > /dev/null
+
+      - name: Сборка игры из исходников
+        run: python3 web/build.py
+
+      - name: Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      # Секрет SIGNING_KEY: первая строка — пароль, вторая — файл ключа в base64.
+      - name: Сборка APK
+        env:
+          CI_BUILD_NUMBER: ${{ github.run_number }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            key="$(printf '%s\n' "$SIGNING_KEY" | tr -d '\r')"
+            SIGNING_PASSWORD="$(printf '%s\n' "$key" | sed -n '1p')"
+            echo "::add-mask::$SIGNING_PASSWORD"
+            printf '%s\n' "$key" | sed -n '2,$p' | base64 --decode > "$RUNNER_TEMP/poymay.jks"
+            export SIGNING_KEYSTORE="$RUNNER_TEMP/poymay.jks" SIGNING_PASSWORD
+          else
+            echo "::warning::Нет секрета SIGNING_KEY: APK соберётся без подписи"
+          fi
+          ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Подпись
+        id: apk
+        run: |
+          signed=app/build/outputs/apk/release/app-release.apk
+          if [ ! -f "$signed" ]; then
+            echo "::error::APK собран, но не подписан. Добавьте секрет SIGNING_KEY: Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          version="1.0.${{ github.run_number }}"
+          file="poymay-$version.apk"
+          cp "$signed" "$file"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Сохранить APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: poymay-${{ steps.apk.outputs.version }}
+          path: ${{ steps.apk.outputs.file }}
+          if-no-files-found: error
+
+      - name: Релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "v${{ steps.apk.outputs.version }}" "${{ steps.apk.outputs.file }}" \
+            --target "$GITHUB_SHA" \
+            --title "Поймай, если сможешь ${{ steps.apk.outputs.version }}" \
+            --notes "Сборка №${{ github.run_number }} из коммита ${GITHUB_SHA::7}."

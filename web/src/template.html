@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1630">
+<meta name="description" content="Шпион — игра для компании. Найдите шпионов среди друзей, задавая хитрые вопросы. Шпионов может быть сколько угодно: один, несколько, все или ни одного.">
+<title>Шпион — игра для компании</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E1630'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23F6B93B'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23F6B93B' stroke-opacity='.35' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+/* Шрифт Geologica: © 2020 The Geologica Project Authors, SIL Open Font License 1.1 (openfontlicense.org) */
+@font-face {
+  font-family: 'Geologica'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(data:font/woff2;base64,{{FONT_CYR}}) format('woff2');
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family: 'Geologica'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(data:font/woff2;base64,{{FONT_LAT}}) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="bar" id="bar"></header>
+<main id="view"></main>
+<div id="overlay"></div>
+<div id="sheet"></div>
+<div id="toast" aria-live="polite"></div>
+<noscript><p style="padding:24px">Чтобы играть, включите JavaScript в браузере.</p></noscript>
+
+<script>
+/* ==================================================================
+   НАСТРОЙКИ САЙТА — их можно менять.
+
+   title   — название игры на главном экране.
+   siteUrl — адрес сайта с игрой, например 'https://example.ru/'.
+             Нужен, только если страница открыта не с сайта (в приложении
+             адрес задаётся в файле res/values/config.xml).
+
+   feedbackEmail — почта для кнопки «Отзыв». Кнопка откроет письмо.
+   feedbackUrl   — или ссылка (Telegram, форма). Если указана только
+                   ссылка, «Отзыв» откроет её.
+   Оба поля пустые — кнопки «Отзыв» не будет.
+
+   moreGames — список для кнопки «Ещё игры». Пустой — кнопки не будет.
+   Пример элемента:
+   { name: 'Крокодил', description: 'Покажи слово без слов', url: 'https://example.ru' },
+================================================================== */
+const CONFIG = {
+  title: '{{TITLE}}',
+  siteUrl: '',
+  feedbackEmail: '',
+  feedbackUrl: '',
+  moreGames: [
+  ],
+};
+</script>
+
+<script>
+/* QR Code Generator for JavaScript. Copyright (c) 2009 Kazuhiko Arase. MIT License.
+   The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+{{QR}}
+</script>
+{{SCANNER}}
+
+<script>
+{{DATA}}
+
+{{ENGINE}}
+
+{{UI}}
+</script>
+</body>
+</html>
